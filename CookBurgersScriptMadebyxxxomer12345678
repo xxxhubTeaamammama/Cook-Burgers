@@ -1,0 +1,237 @@
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Cook Burgers Script By xxxomer12345678 🍔",
+    LoadingTitle = "Cook Burgers",
+    LoadingSubtitle = "By xxxomer12345678",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = nil,
+        FileName = "CookBurgersUI"
+    },
+    Discord = {
+        Enabled = false,
+        Invite = "",
+        RememberJoins = true
+    },
+    KeySystem = false
+})
+
+local Tab1 = Window:CreateTab("OYUNCU 🪐", 4483362458)
+local Tab2 = Window:CreateTab("PET", 4483362458)
+local Tab3 = Window:CreateTab("AUTO", 4483362458)-- 1. BUTON: TÜM NPC MESAJ YAZDIRMA (LOOP + TOGGLE)
+local npcLoop = false
+local npcConnection
+
+Tab1:CreateToggle({
+    Name = "TÜM NPC MESAJ YAZDIRMA",
+    CurrentValue = false,
+    Flag = "NpcMessageLoop",
+    Callback = function(Value)
+        npcLoop = Value
+        if npcLoop then
+            npcConnection = game:GetService("RunService").Heartbeat:Connect(function()
+                for _, chater in pairs(workspace.Entities.Characters.Humans.Customers:GetChildren()) do
+                    local args = {
+                        [1] = chater
+                    }
+                    game:GetService("ReplicatedStorage").Systems.NetworkOwnershipsSystem.Network4:InvokeServer(unpack(args))
+                end
+                task.wait(0.1)
+            end)
+        else
+            if npcConnection then
+                npcConnection:Disconnect()
+                npcConnection = nil
+            end
+        end
+    end,
+})
+
+-- 2. BUTON: Fare Olma Fe
+Tab1:CreateButton({
+    Name = "Fare Olma Fe",
+    Callback = function()
+        workspace.Entities.Items.Potion.ContextAction:FireServer()
+    end,
+})
+
+-- 3. BUTON: Reset (Sürükleyici Kalıcı Buton)
+Tab1:CreateButton({
+    Name = "Reset",
+    Callback = function()
+        local ScreenGui = Instance.new("ScreenGui")
+        local DragButton = Instance.new("TextButton")
+
+        ScreenGui.Parent = game.CoreGui
+        ScreenGui.ResetOnSpawn = false
+
+        DragButton.Size = UDim2.new(0, 50, 0, 50)
+        DragButton.Position = UDim2.new(0.5, -25, 0.5, -25)
+        DragButton.Text = "Re"
+        DragButton.Draggable = true
+        DragButton.Active = true
+        DragButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        DragButton.Parent = ScreenGui
+
+        DragButton.MouseButton1Click:Connect(function()
+            local args = {
+                [1] = "gameplay.resetCharacter"
+            }
+            game:GetService("ReplicatedStorage").Libs.Events.RemoteEvent:FireServer(unpack(args))
+        end)
+    end,
+})
+
+-- 4. BUTON: Fling Taktik + Sürükleyici Menü
+Tab1:CreateButton({
+    Name = "Fling Taktik",
+    Callback = function()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Fe-WalkFling-22254"))()
+
+        local ScreenGui = Instance.new("ScreenGui")
+        local Frame = Instance.new("Frame")
+        local TextLabel = Instance.new("TextLabel")
+
+        ScreenGui.Parent = game.CoreGui
+        ScreenGui.ResetOnSpawn = false
+
+        Frame.Size = UDim2.new(0, 250, 0, 100)
+        Frame.Position = UDim2.new(0.4, 0, 0.4, 0)
+        Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        Frame.Active = true
+        Frame.Draggable = true
+        Frame.Parent = ScreenGui
+
+        TextLabel.Size = UDim2.new(1, 0, 1, 0)
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TextLabel.TextWrapped = true
+        TextLabel.TextScaled = true
+        TextLabel.Text = "İlk önce Sonsuz Verim açın.\nSonra vFly ve WalkFling açın.\nBir oyuncuya gidin ve fare olun."
+        TextLabel.Parent = Frame
+    end,
+})-- AUTO Sekmesi Kodları
+
+-- 1. BUTON: Spam Teslimat (Loop + Toggle)
+local spamTeslimat = false
+local spamTeslimatConnection
+
+Tab3:CreateToggle({
+    Name = "Spam Teslimat",
+    CurrentValue = false,
+    Flag = "SpamTeslimatLoop",
+    Callback = function(Value)
+        spamTeslimat = Value
+        if spamTeslimat then
+            spamTeslimatConnection = game:GetService("RunService").Heartbeat:Connect(function()
+                local function getNil(name,class)
+                    for _,v in pairs(getnilinstances()) do
+                        if v.ClassName == class and v.Name == name then
+                            return v
+                        end
+                    end
+                end
+
+                local args1 = {
+                    [1] = "interaction",
+                    [2] = {["Object"] = getNil("OrderButton2","Part")}
+                }
+                if args1[2]["Object"] then
+                    getNil("OrderButton2","Part").ContextAction:FireServer()
+                    game:GetService("ReplicatedStorage").Libs.Events.RemoteEvent:FireServer(unpack(args1))
+                end
+
+                workspace.Restaurant.IngredientsOrderScreens.MainScreen.OrderButton1.ContextAction:FireServer()
+                local args2 = {
+                    [1] = "interaction",
+                    [2] = {["Object"] = workspace.Restaurant.IngredientsOrderScreens.MainScreen.OrderButton1}
+                }
+                game:GetService("ReplicatedStorage").Libs.Events.RemoteEvent:FireServer(unpack(args2))
+                task.wait(0.1)
+            end)
+        else
+            if spamTeslimatConnection then
+                spamTeslimatConnection:Disconnect()
+                spamTeslimatConnection = nil
+            end
+        end
+    end,
+})
+
+-- 2. BUTON: Tabak Spamlama (Loop + Toggle)
+local tabakSpam = false
+local tabakSpamConnection
+
+Tab3:CreateToggle({
+    Name = "Tabak Spamlama",
+    CurrentValue = false,
+    Flag = "TabakSpamLoop",
+    Callback = function(Value)
+        tabakSpam = Value
+        if tabakSpam then
+            tabakSpamConnection = game:GetService("RunService").Heartbeat:Connect(function()
+                workspace.Restaurant.PlateDispenser.DispenserButton.ContextAction:FireServer()
+                task.wait(0.1)
+            end)
+        else
+            if tabakSpamConnection then
+                tabakSpamConnection:Disconnect()
+                tabakSpamConnection = nil
+            end
+        end
+    end,
+})
+
+-- 3. BUTON: Oyuncu Çekme Beta (Loop + Toggle)
+local oyuncuCek = false
+local oyuncuCekConnection
+
+Tab3:CreateToggle({
+    Name = "Oyuncu Çekme Beta",
+    CurrentValue = false,
+    Flag = "OyuncuCekLoop",
+    Callback = function(Value)
+        oyuncuCek = Value
+        if oyuncuCek then
+            oyuncuCekConnection = game:GetService("RunService").Heartbeat:Connect(function()
+                for _,plr in pairs(game:GetService("Players"):GetPlayers()) do
+                    if plr.Character then
+                        local args = {[1] = plr.Character}
+                        game:GetService("ReplicatedStorage").Systems.NetworkOwnershipsSystem.Network4:InvokeServer(unpack(args))
+                    end
+                end
+                task.wait(0.1)
+            end)
+        else
+            if oyuncuCekConnection then
+                oyuncuCekConnection:Disconnect()
+                oyuncuCekConnection = nil
+            end
+        end
+    end,
+})
+
+-- 4. BUTON: Tüm Kutuları Açma (Loop + Toggle)
+local kutuAc = false
+local kutuAcConnection
+
+Tab3:CreateToggle({
+    Name = "Tüm Kutuları Açma",
+    CurrentValue = false,
+    Flag = "KutuAcLoop",
+    Callback = function(Value)
+        kutuAc = Value
+        if kutuAc then
+            kutuAcConnection = game:GetService("RunService").Heartbeat:Connect(function()
+                workspace.Entities.Items.Box.ContextAction:FireServer()
+                task.wait(0.1)
+            end)
+        else
+            if kutuAcConnection then
+                kutuAcConnection:Disconnect()
+                kutuAcConnection = nil
+            end
+        end
+    end,
+})
